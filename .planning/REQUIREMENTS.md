@@ -121,8 +121,8 @@ Rewritten 2026-12-21. The earlier Basecamp-clone requirements (projects, message
 |--------|-------|--------|
 | SETUP-01..07 | Phase 1 | In progress (code done locally) |
 | AUTH-01..04 | Phase 1 | In progress (code done locally) |
-| SET-01, HAB-01..05 | Phase 2 | Pending |
-| SEC-01, SEC-03 | Phase 2 (and every later phase that adds tables) | Pending |
+| SET-01, HAB-01..05 | Phase 2 | Code complete, not yet live |
+| SEC-01, SEC-03 | Phase 2 (and every later phase that adds tables) | Tested for settings and habits |
 | SEC-02 | Phase 6 | Pending |
 | DAY-01..06, JRNL-01..03, PWA-01..02 | Phase 3 | Pending |
 | PUSH-01..05, NOTIF-01..04 | Phase 4 | Pending |

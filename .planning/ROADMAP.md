@@ -33,7 +33,7 @@
   3. My timezone is a setting (default `Asia/Manila`), and the schedule logic ("which habits are due on date D, and at what UTC instant") is unit-tested, including the day boundary at midnight
   4. A seed script (or a one-time form) creates my current 11 habits: gallery, dsu, pray, bp, acfiles cleanup, savings update, basket, tokyo, read, draw, zine
   5. An automated check shows that user B gets 0 rows and failed writes against user A's habits
-**Plans**: 0 plans
+**Plans**: 1 plan (`phases/02/PLAN.md`)
 
 ### Phase 3: Daily Page & Journal
 **Goal**: Each day has one page that sets itself up, replacing the nightly message + to-do list I make by hand
@@ -116,8 +116,8 @@
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 1. Reset & Scaffold | v1.0 | 0/0 | In progress: code done locally, push and setup pending | - |
-| 2. Habits & RLS Foundation | v1.0 | 0/0 | Not started | - |
+| 1. Reset & Scaffold | v1.0 | 0/0 | In progress: pushed, CI green; Supabase, Vercel and real sign-in pending | - |
+| 2. Habits & RLS Foundation | v1.0 | 1/1 | Code complete; migration not yet applied to a real Supabase project | - |
 | 3. Daily Page & Journal | v1.0 | 0/0 | Not started | - |
 | 4. Scheduled Notifications | v1.0 | 0/0 | Not started | - |
 | 5. History & Search | v1.0 | 0/0 | Not started | - |

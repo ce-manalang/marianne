@@ -37,6 +37,14 @@ npm run dev
    (Optional. Without this, the default PKCE link only works in the browser that requested it.)
 4. **Authentication → Sign In / Providers**: turn off **Allow new users to sign up** after your first sign-in. `ALLOWED_EMAILS` already blocks other people in the app, and this blocks them at Supabase too.
 
+5. **Create the tables** from `supabase/migrations/`. The project ref is the part before `.supabase.co` in your Project URL:
+   ```bash
+   npx supabase@3.8.0 login
+   npx supabase@3.8.0 link --project-ref <project-ref>
+   npx supabase@3.8.0 db push
+   ```
+   Run `db push` again whenever a new migration is added.
+
 ### Vercel
 
 Import the repo and set the same four env vars from `.env.example`, with `NEXT_PUBLIC_SITE_URL` set to the production URL.
@@ -56,5 +64,5 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build on every PR
 ## Security notes
 
 - Only emails in `ALLOWED_EMAILS` can request a link or use the app (checked in `proxy.ts` and `/auth/confirm`).
-- Every Supabase table gets RLS (`owner_id = auth.uid()`), starting in Phase 2.
+- Every Supabase table has RLS (`owner_id = auth.uid()`). `__tests__/db/rls.test.ts` runs the real migrations in an in-process Postgres (PGlite) and checks that another user can't read or write any rows.
 - `.env*` is git-ignored except `.env.example`, which holds placeholders only.

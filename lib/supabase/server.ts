@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 import { supabaseEnv } from "@/lib/env";
@@ -12,6 +13,9 @@ import { supabaseEnv } from "@/lib/env";
 export async function createClient() {
   const { url, anonKey } = supabaseEnv();
   const cookieStore = await cookies();
+  // Supabase compares the session's expiry with the clock, which Next.js doesn't
+  // allow while prefetching. This keeps the check in real requests only.
+  await io();
 
   return createServerClient(url, anonKey, {
     cookies: {
