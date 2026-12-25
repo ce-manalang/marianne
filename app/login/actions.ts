@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { isAllowedEmail } from "@/lib/auth/allowlist";
 import { safeNextPath } from "@/lib/auth/safe-redirect";
@@ -45,6 +46,29 @@ export async function sendMagicLink(
   }
 
   return { status: "sent", email };
+}
+
+export type CodeState = { error: string | null };
+
+/**
+ * Signs in with the code from the email. An installed iPhone app needs this:
+ * links in emails open in Safari, which doesn't share its session with the app.
+ */
+export async function verifyCode(_prev: CodeState, formData: FormData): Promise<CodeState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const token = String(formData.get("code") ?? "").replace(/\s/g, "");
+  const next = safeNextPath(String(formData.get("next") ?? ""));
+  const wrong = { error: "That code is wrong or has expired. Check it, or ask for a new one." };
+
+  if (!/^\d{6,10}$/.test(token) || !isAllowedEmail(email)) return wrong;
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  if (error) {
+    console.error("verifyOtp failed", error.message);
+    return wrong;
+  }
+  redirect(next);
 }
 
 async function siteOrigin() {

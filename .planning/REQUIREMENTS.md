@@ -16,7 +16,7 @@ Rewritten 2026-12-21. The earlier Basecamp-clone requirements (projects, message
 
 ### Auth
 
-- [ ] **AUTH-01**: I can sign in with a magic link sent to my email
+- [ ] **AUTH-01**: I can sign in with a magic link sent to my email, or with the code in that email (needed in the installed iPhone app)
 - [ ] **AUTH-02**: Signed-out visitors are redirected to `/login`, and no app data is visible without a session
 - [ ] **AUTH-03**: The session persists across reloads and is refreshed by `proxy.ts` (`@supabase/ssr`)
 - [ ] **AUTH-04**: Only my email can sign in (`ALLOWED_EMAILS` allow-list, plus sign-ups turned off in Supabase)
@@ -40,7 +40,7 @@ Rewritten 2026-12-21. The earlier Basecamp-clone requirements (projects, message
 
 - [ ] **DAY-01**: Today's page is created automatically, the first time it's opened or by the scheduled job, whichever comes first
 - [ ] **DAY-02**: Each page is titled with its day of the year and date, e.g. "day 355 – dec 21"
-- [ ] **DAY-03**: A day's habit items are fixed when the day is created, so later habit changes don't rewrite past days
+- [ ] **DAY-03**: Today's items follow habit changes, without dropping anything answered. Once a day has passed, habit changes don't rewrite it
 - [ ] **DAY-04**: Answering a habit item saves the text and checks it off. I can un-check it and edit the answer later
 - [ ] **DAY-05**: I can add one-off to-dos to a day, check them off, and move an unfinished one to the next day
 - [ ] **DAY-06**: I can go to the previous day, the next day, and back to today
@@ -124,7 +124,7 @@ Rewritten 2026-12-21. The earlier Basecamp-clone requirements (projects, message
 | SET-01, HAB-01..05 | Phase 2 | Code complete, not yet live |
 | SEC-01, SEC-03 | Phase 2 (and every later phase that adds tables) | Tested for settings and habits |
 | SEC-02 | Phase 6 | Pending |
-| DAY-01..06, JRNL-01..03, PWA-01..02 | Phase 3 | Pending |
+| DAY-01..06, JRNL-01..03, PWA-01..02 | Phase 3 | Code complete, not yet live |
 | PUSH-01..05, NOTIF-01..04 | Phase 4 | Pending |
 | HIST-01..03, SRCH-01 | Phase 5 | Pending |
 | PHOTO-01..04 | Phase 6 | Pending |

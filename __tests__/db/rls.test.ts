@@ -1,39 +1,10 @@
 /** @jest-environment node */
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import type { PGlite } from "@electric-sql/pglite";
 
-import { PGlite } from "@electric-sql/pglite";
-
-const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-const MIGRATIONS = join(process.cwd(), "supabase/migrations");
-
-// The parts of a Supabase database that the migrations rely on. The default
-// privileges copy Supabase's, so a missing revoke would show up here.
-const SUPABASE_STUB = `
-  create role anon nologin;
-  create role authenticated nologin;
-  create role service_role nologin bypassrls;
-  create schema auth;
-  create table auth.users (id uuid primary key);
-  create function auth.uid() returns uuid language sql stable as
-    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  grant usage on schema auth, public to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-  insert into auth.users values ('${A}'), ('${B}');
-`;
+import { A, B, createDatabase, runAs } from "../mocks/database";
 
 let db: PGlite;
-
-/** Runs one statement the way Supabase's API would for this user. */
-function as(user: string | null, sql: string, params: unknown[] = []) {
-  return db.transaction(async (tx) => {
-    await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [user ?? ""]);
-    await tx.exec(`set local role ${user ? "authenticated" : "anon"}`);
-    return tx.query<Record<string, unknown>>(sql, params);
-  });
-}
+const as = (user: string | null, sql: string, params?: unknown[]) => runAs(db, user, sql, params);
 
 async function names() {
   const { rows } = await db.query<{ name: string }>("select name from habits order by position, name");
@@ -41,19 +12,17 @@ async function names() {
 }
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(SUPABASE_STUB);
-  for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort()) {
-    await db.exec(readFileSync(join(MIGRATIONS, file), "utf8"));
-  }
+  db = await createDatabase();
 }, 60_000);
 
 afterAll(() => db?.close());
 
 beforeEach(async () => {
-  await db.exec("delete from habits; delete from settings;");
+  await db.exec("delete from days; delete from habits; delete from settings;");
   await as(A, "insert into habits (name, time_of_day, position) values ('pray', '06:00', 1), ('read', '19:00', 2)");
   await as(A, "insert into settings (timezone) values ('Asia/Tokyo')");
+  const { rows } = await as(A, "select open_day((now() at time zone 'Asia/Tokyo')::date) as id");
+  await as(A, "select save_journal($1, 'private', 0)", [rows[0].id]);
 });
 
 it("turns on RLS for every public table", async () => {
@@ -70,8 +39,9 @@ it("lets the owner read, change and delete their rows", async () => {
   expect((await as(A, "select timezone from settings")).rows).toEqual([{ timezone: "Asia/Tokyo" }]);
 });
 
-describe.each(["habits", "settings"])("another user and %s", (table) => {
+describe.each(["habits", "settings", "days", "day_items", "journal_entries"])("another user and %s", (table) => {
   it("reads, updates and deletes 0 rows", async () => {
+    expect((await db.query(`select * from ${table}`)).rows).not.toEqual([]);
     const before = (await db.query(`select * from ${table} order by 1`)).rows;
     expect((await as(B, `select * from ${table}`)).rows).toEqual([]);
     expect((await as(B, `update ${table} set created_at = now()`)).affectedRows).toBe(0);
@@ -115,3 +85,24 @@ it("refuses duplicate names (any case) and invalid days", async () => {
   }
   await as(B, "insert into habits (name, time_of_day) values ('pray', '06:00')");
 });
+
+it("stops a user attaching rows to someone else's day or habit", async () => {
+  const day = (await db.query<{ id: string }>("select id from days")).rows[0].id;
+  const habit = (await db.query<{ id: string }>("select id from habits")).rows[0].id;
+  const foreignKey = /foreign key/;
+  await expect(as(B, "insert into day_items (day_id, kind, title) values ($1, 'todo', 'x')", [day])).rejects.toThrow(foreignKey);
+  await expect(as(B, "select add_todo($1, 'x')", [day])).rejects.toThrow(foreignKey);
+  const { rows } = await as(B, "select open_day(current_date - 1) as id");
+  await expect(
+    as(B, "insert into day_items (day_id, kind, habit_id, title) values ($1, 'habit', $2, 'x')", [rows[0].id, habit]),
+  ).rejects.toThrow(foreignKey);
+  expect((await as(B, "select * from save_journal($1, 'hacked', 1)", [day])).rows).toEqual([]);
+  expect((await db.query("select body from journal_entries")).rows).toEqual([{ body: "private" }]);
+});
+
+it.each(["open_day(current_date)", "add_todo(gen_random_uuid(), 'x')", "move_todo(gen_random_uuid(), current_date)", "save_journal(gen_random_uuid(), 'x', 0)"])(
+  "refuses %s when signed out",
+  async (call) => {
+    await expect(as(null, `select ${call}`)).rejects.toThrow(/permission denied/);
+  },
+);

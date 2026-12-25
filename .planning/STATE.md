@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Daily Habits & Journal
 status: in-progress
-current_phase: 2
-last_updated: "2026-12-24T00:00:00.000Z"
-last_activity: 2026-12-24. Phase 2 code complete (habits, settings, schedule logic, RLS tests). Phase 1 is pushed with CI green. Both still need a real Supabase project.
+current_phase: 3
+last_updated: "2026-12-25T00:00:00.000Z"
+last_activity: 2026-12-25. Phase 3 code complete (daily page, to-dos, autosaving journal, installable app, sign-in code). Phases 1-3 still need a real Supabase project.
 progress:
   total_phases: 8
   completed_phases: 0
-  total_plans: 1
-  completed_plans: 1
+  total_plans: 2
+  completed_plans: 2
 ---
 
 # State
@@ -35,6 +35,13 @@ progress:
 - Checked in a browser at 375px against a local stand-in for Supabase's API, not a real project
 - Remaining: `supabase db push` to the real project, and replace the placeholder habit times with my Basecamp check-in times
 
+**Phase 3: Daily Page & Journal (code complete 2026-12-25).**
+- Tables `days`, `day_items`, `journal_entries` with owner-only RLS. Functions `open_day`, `add_todo`, `move_todo`, `save_journal`
+- `/` is today and `/day/YYYY-MM-DD` is any other day, up to tomorrow. Decisions are in `phases/03/PLAN.md`
+- Checked in a browser at 375px against a local stand-in for Supabase's API, including two devices editing at once and losing the connection
+- Remaining: `supabase db push`, both email templates (README step 3), and installing it on my phone
+- For Phase 4: each habit row has the id `item-<id>`, for notification links. `day_items` needs `notified_at`. `open_day` uses `auth.uid()`, so the scheduled job needs a version that takes the owner
+
 ## Before Phase 1 (owner actions)
 
 - [ ] Create a Supabase project (free tier) and note its URL and anon key. Never commit them.
@@ -50,6 +57,7 @@ progress:
 - create-next-app 16.5 enables **Cache Components** + `partialPrefetching`. Any read of cookies or searchParams must sit inside `<Suspense>`, or the build fails.
 - With `partialPrefetching`, code after `cookies()` can still run while prefetching, where reading the clock is an error. `lib/supabase/server.ts` calls `await io()` first, so pages must create their client through it.
 - `npm test` sets `--experimental-vm-modules`, which PGlite needs inside Jest.
+- Server-rendered inputs can lose text typed before React starts. Forms that matter use `useReady()` from `lib/use-ready.ts`.
 - `middleware.ts` is now **`proxy.ts`** in Next 16 (Node runtime, exports `proxy`).
 - `npm audit`: 18 moderate findings, all dev-only (minimatch under Jest 30's glob). The suggested fix downgrades Jest. Accepted for now; revisit in a later phase.
 - shadcn: used `npx shadcn@4.24.1 init` (radix, nova preset) instead of copying sylvia's 47 Tailwind-3 components. Same style settings (neutral, CSS variables, lucide). Add components as needed.
@@ -66,6 +74,7 @@ None.
 
 ## Session Notes
 
+- 2026-12-25: Built Phase 3.
 - 2026-12-24: Built Phase 2. Also fixed a Phase 1 bug where text fell back to a serif font.
 - 2026-12-21: Recorded my real Basecamp workflow (daily journal message, daily to-do list of 11 recurring items, each a scheduled check-in that notifies me). Rewrote the roadmap around habits with scheduled push notifications. Dropped projects, docs and the message board.
 - 2026-12-08: Phase 1 implemented locally. Moved the session read into a `getCurrentUser()` data-access function behind Suspense, made `/auth/signout` public.

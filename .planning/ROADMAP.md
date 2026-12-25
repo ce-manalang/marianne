@@ -47,7 +47,7 @@
   5. Each day has one journal entry that autosaves
   6. I can step to the previous and next day. Past days stay editable
   7. The app installs to my phone's home screen, and every screen is usable at 375px
-**Plans**: 0 plans
+**Plans**: 1 plan (`phases/03/PLAN.md`)
 **UI hint**: yes
 
 ### Phase 4: Scheduled Notifications
@@ -118,7 +118,7 @@
 |-------|-----------|----------------|--------|-----------|
 | 1. Reset & Scaffold | v1.0 | 0/0 | In progress: pushed, CI green; Supabase, Vercel and real sign-in pending | - |
 | 2. Habits & RLS Foundation | v1.0 | 1/1 | Code complete; migration not yet applied to a real Supabase project | - |
-| 3. Daily Page & Journal | v1.0 | 0/0 | Not started | - |
+| 3. Daily Page & Journal | v1.0 | 1/1 | Code complete; not yet tried on a real Supabase project or phone | - |
 | 4. Scheduled Notifications | v1.0 | 0/0 | Not started | - |
 | 5. History & Search | v1.0 | 0/0 | Not started | - |
 | 6. Photos & Gallery | v1.0 | 0/0 | Not started | - |
